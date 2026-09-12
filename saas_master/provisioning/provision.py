@@ -15,6 +15,7 @@ from frappe.utils import get_bench_path
 from saas_master.provisioning.runner import run_command
 
 TENANT_APPS = ["erpnext", "payments", "webshop", "ecommerce_saas", "builder", "seller"]
+ALWAYS_APPS = ["yalla_theme"]
 MIN_FREE_DISK_GB = 2
 
 
@@ -59,6 +60,27 @@ def _installed_apps(site: str) -> list[str]:
 		return [line.split()[0] for line in out.splitlines() if line.strip()]
 	except Exception:
 		return []
+
+
+def _app_on_bench(app: str) -> bool:
+	from pathlib import Path
+
+	return Path(get_bench_path(), "apps", app).is_dir()
+
+
+def _ensure_always_apps(site: str, tenant_name: str):
+	installed = _installed_apps(site)
+	for app in ALWAYS_APPS:
+		if not _app_on_bench(app) or app in installed:
+			continue
+		step = f"2/6 install {app}"
+		_set(frappe.get_doc("Tenant Site", tenant_name), provisioning_step=step)
+		ok, _out = run_command(
+			f"bench --site {site} install-app {app}", tenant_name, step, timeout=600
+		)
+		if not ok:
+			raise StepFailed(f"install {app}", "install-app failed (see Provisioning Log)")
+		installed.append(app)
 
 
 def _bench_execute(site: str, method: str, kwargs: dict, tenant_name: str, step: str) -> tuple[bool, str]:
@@ -133,6 +155,8 @@ def provision_site(tenant_name: str):
 				)
 				if not ok:
 					raise StepFailed(f"install {app}", "install-app failed (see Provisioning Log)")
+
+		_ensure_always_apps(site, tenant_name)
 
 		# ---- step 3: setup wizard ----
 		_set(tenant, provisioning_step="3/6 company setup")

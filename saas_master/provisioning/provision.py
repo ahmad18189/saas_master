@@ -14,7 +14,8 @@ from frappe.utils import get_bench_path
 
 from saas_master.provisioning.runner import run_command
 
-TENANT_APPS = ["erpnext", "payments", "webshop", "ecommerce_saas", "builder", "seller"]
+# builder is no longer installed: the page editor lives in seller (/seller/appearance).
+TENANT_APPS = ["erpnext", "payments", "webshop", "ecommerce_saas", "seller"]
 ALWAYS_APPS = ["yalla_theme"]
 MIN_FREE_DISK_GB = 2
 

@@ -7,16 +7,18 @@ import frappe
 from frappe.utils import get_bench_path
 
 from saas_master.provisioning.runner import run_command
+from saas_master.provisioning.urls import site_name_for
 
 
 def refresh_tenant_from_template(
-	site="browsetest.flexloopers.com",
+	site=None,
 	template_name="Base Store",
 	company_name="Browse Test Store",
 	owner_email="browsetest@example.com",
 	owner_name="Browse Tester",
 	owner_password="BrowseTest#2026x",
 ):
+	site = site or site_name_for("browsetest")
 	template = frappe.get_doc("Site Template", template_name)
 	if template.status != "Ready" or not template.db_backup_path:
 		raise Exception(f"template {template_name} is not Ready")

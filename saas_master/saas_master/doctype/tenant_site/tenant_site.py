@@ -4,6 +4,8 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
+from saas_master.provisioning.urls import site_name_for
+
 SUBDOMAIN_RE = re.compile(r"^[a-z0-9][a-z0-9-]{2,30}$")
 
 RESERVED_SUBDOMAINS = {
@@ -14,8 +16,6 @@ RESERVED_SUBDOMAINS = {
 	"vpn", "ns1", "ns2", "ecomearce",
 }
 
-BASE_DOMAIN = "flexloopers.com"
-
 
 def subdomain_issue(subdomain: str, exclude_tenant: str | None = None) -> str:
 	"""Return issue code: invalid | reserved | taken | '' if OK."""
@@ -25,7 +25,7 @@ def subdomain_issue(subdomain: str, exclude_tenant: str | None = None) -> str:
 	if subdomain in RESERVED_SUBDOMAINS:
 		return "reserved"
 
-	site_name = f"{subdomain}.{BASE_DOMAIN}"
+	site_name = site_name_for(subdomain)
 	filters = {"subdomain": subdomain, "status": ["!=", "Dropped"]}
 	if exclude_tenant:
 		filters["name"] = ["!=", exclude_tenant]
@@ -60,7 +60,7 @@ class TenantSite(Document):
 	def before_insert(self):
 		# runs before autoname (name = site_name)
 		self.subdomain = (self.subdomain or "").strip().lower()
-		self.site_name = f"{self.subdomain}.{BASE_DOMAIN}"
+		self.site_name = site_name_for(self.subdomain)
 
 	def validate(self):
 		self.subdomain = (self.subdomain or "").strip().lower()
@@ -68,7 +68,9 @@ class TenantSite(Document):
 			reason = validate_subdomain(self.subdomain)
 			if reason:
 				frappe.throw(reason)
-		self.site_name = f"{self.subdomain}.{BASE_DOMAIN}"
+		# Existing stores keep their site name even if saas_base_domain changes later.
+		if self.is_new() or not self.site_name:
+			self.site_name = site_name_for(self.subdomain)
 		if not self.site_url:
 			self.site_url = f"https://{self.site_name}"
 		if not self.status_token:

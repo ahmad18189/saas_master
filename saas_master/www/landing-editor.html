@@ -25,11 +25,12 @@
 {% block page_content %}
 <div id="ml-editor-root" class="ml-editor-page"></div>
 <script src="/assets/saas_master/js/marketing.js?v=20260820aud"></script>
-<script src="/assets/saas_master/js/marketing-editor.js?v=20260820ed13"></script>
+<script src="/assets/saas_master/js/marketing-editor.js?v=20261201domain"></script>
 <script>
   document.body.classList.add("ml-editor-body");
   document.documentElement.classList.add("ml-editor-html");
   window.MarketingEditor.mount(document.getElementById("ml-editor-root"), {
+    baseDomain: {{ (sm_base_domain or "") | tojson }},
     lang: (document.documentElement.getAttribute("data-sm-lang") || "en"),
     call: async function (method, args) {
       const r = await fetch("/api/method/" + method, {

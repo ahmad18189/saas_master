@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import frappe
 
+from saas_master.provisioning.urls import expand_domain
+
 DEFAULTS = [
 	{
 		"step": 1,
@@ -119,9 +121,9 @@ DEFAULTS = [
 		"title_en": "Claim your store address",
 		"title_ar": "احجز عنوان متجرك",
 		"title_tr": "Mağaza adresini kap",
-		"subtitle_en": "yourbrand.flexloopers.com goes live after provisioning — custom domain later.",
-		"subtitle_ar": "yourbrand.flexloopers.com يصبح جاهزاً بعد التجهيز — النطاق الخاص لاحقاً.",
-		"subtitle_tr": "yourbrand.flexloopers.com kurulumdan sonra açılır — özel alan adı sonra.",
+		"subtitle_en": "yourbrand.{base_domain} goes live after provisioning — custom domain later.",
+		"subtitle_ar": "yourbrand.{base_domain} يصبح جاهزاً بعد التجهيز — النطاق الخاص لاحقاً.",
+		"subtitle_tr": "yourbrand.{base_domain} kurulumdan sonra açılır — özel alan adı sonra.",
 		"bullet_1_icon": "🔗",
 		"bullet_1_en": "Pick a free subdomain",
 		"bullet_1_ar": "اختر نطاقاً فرعياً متاحاً",
@@ -171,6 +173,7 @@ def seed_signup_aside_steps(force: bool = False) -> int:
 
 	changed = 0
 	for row in DEFAULTS:
+		row = {k: expand_domain(v) for k, v in row.items()}
 		name = f"Step-{row['step']}"
 		exists = frappe.db.exists("Signup Aside Step", name)
 		if exists and not force:

@@ -5,7 +5,11 @@
   var I18N = {};
   var ALL_I18N = {};
   var currentLang = "en";
-  var BASE_DOMAIN = ".flexloopers.com";
+  // Store address suffix such as ".flexloopers.com"; the page renders it from saas_base_domain.
+  var BASE_DOMAIN = (function () {
+    var el = document.querySelector("[data-base-domain]");
+    return "." + ((el && el.getAttribute("data-base-domain")) || "flexloopers.com");
+  })();
   var resolving = false;
 
   function $(id) {

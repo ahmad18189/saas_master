@@ -7,10 +7,9 @@ from frappe import _
 from frappe.rate_limiter import rate_limit
 from frappe.utils import validate_email_address
 
-from saas_master.provisioning.urls import PUBLIC_IP, TENANT_PORT, tenant_url
+from saas_master.provisioning.urls import strip_base_domain, tenant_ip_url, tenant_url
 from saas_master.saas_master.doctype.tenant_site.tenant_site import SUBDOMAIN_RE
 
-BASE_DOMAIN = "flexloopers.com"
 _PROVISIONING = ("Queued", "Provisioning")
 _UNAVAILABLE = ("Suspended", "Failed", "Dropped", "Draft")
 
@@ -20,7 +19,7 @@ def _login_url(site_name: str, dns_active: int | bool, site_url: str | None = No
 		base = (site_url or "").strip() or tenant_url(site_name)
 		return base.rstrip("/") + "/login"
 	# IP cookie fallback — land on /login with ?site=
-	return f"http://{PUBLIC_IP}:{TENANT_PORT}/login?site={site_name}"
+	return tenant_ip_url(site_name, "/login")
 
 
 def _payload_for_tenant(row: dict) -> dict:
@@ -66,9 +65,8 @@ def resolve_store(subdomain: str = "", email: str = ""):
 
 
 def _resolve_by_subdomain(subdomain: str) -> dict:
-	# Allow paste of full host: fashion.flexloopers.com
-	if subdomain.endswith("." + BASE_DOMAIN):
-		subdomain = subdomain[: -(len(BASE_DOMAIN) + 1)]
+	# Allow paste of full host: fashion.<base domain>
+	subdomain = strip_base_domain(subdomain)
 	subdomain = subdomain.replace("https://", "").replace("http://", "").split("/")[0]
 	if "." in subdomain:
 		# unexpected host — reject as not found

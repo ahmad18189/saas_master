@@ -12,6 +12,8 @@
   }
 
   var I18N_LANGS = ["ar", "en", "tr"];
+  // Replaced by mount(opts.baseDomain), which the server reads from saas_base_domain.
+  var BASE_DOMAIN = "flexloopers.com";
 
   function hydrateI18n(props, prefix) {
     var map = props[prefix + "_i18n"];
@@ -77,6 +79,7 @@
       var call = opts.call;
       var toast = opts.toast || alert;
       var lang = opts.lang || "en";
+      if (opts.baseDomain) BASE_DOMAIN = opts.baseDomain;
       if (I18N_LANGS.indexOf(lang) < 0) lang = "en";
 
       host.innerHTML = '<p class="sl-loading" style="padding:2rem">Loading editor…</p>';
@@ -350,17 +353,17 @@
           ">" +
           esc(chromeText("footer_contact", "Contact")) +
           "</strong><a href=\"mailto:" +
-          esc(chrome.contact_email || "dev@flexloopers.com") +
+          esc(chrome.contact_email || "dev@" + BASE_DOMAIN) +
           '"' +
           ed("chrome:contact_email") +
           ">" +
-          esc(chrome.contact_email || "dev@flexloopers.com") +
+          esc(chrome.contact_email || "dev@" + BASE_DOMAIN) +
           '</a><a href="' +
-          esc(chrome.contact_url || "https://flexloopers.com") +
+          esc(chrome.contact_url || "https://" + BASE_DOMAIN) +
           '"' +
           ed("chrome:contact_url_label") +
           ">" +
-          esc(chrome.contact_url_label || "flexloopers.com") +
+          esc(chrome.contact_url_label || BASE_DOMAIN) +
           "</a></div></div></div>" +
           '<div class="sm-wrap sm-footer-copy">© <span' +
           ed("chrome:copyright_year") +
@@ -810,7 +813,7 @@
         var b = selectedBlock();
         if (!b) {
           return (
-            '<p class="sl-ed-hint">Select the header, footer, or a block on the canvas. Edits update the live preview immediately. Publish to put them on flexloopers.com.</p>'
+            '<p class="sl-ed-hint">Select the header, footer, or a block on the canvas. Edits update the live preview immediately. Publish to put them on ' + esc(BASE_DOMAIN) + ".</p>"
           );
         }
         var p = b.props || {};
@@ -1464,7 +1467,7 @@
               key: "store",
               name_i18n: { en: "Store" },
               niche_i18n: { en: "Niche" },
-              url: "https://store.flexloopers.com/",
+              url: "https://store." + BASE_DOMAIN + "/",
               image: "",
               color: "#111111",
               accent: "#111111",

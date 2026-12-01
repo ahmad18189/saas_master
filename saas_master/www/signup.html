@@ -263,7 +263,7 @@
           <label for="subdomain" data-i18n="su_subdomain">{{ sm.su_subdomain }}</label>
           <div class="sm-subdomain-row">
             <input id="subdomain" type="text" maxlength="31" placeholder="yourbrand" autocomplete="off" spellcheck="false">
-            <span class="sm-suffix">.flexloopers.com</span>
+            <span class="sm-suffix" data-base-domain="{{ sm_base_domain }}">.{{ sm_base_domain }}</span>
           </div>
           <div class="sm-error" id="subdomain-check"></div>
         </div>
@@ -296,6 +296,6 @@
 <script type="application/json" id="sm-i18n-all">{{ signup_i18n_all_json | safe }}</script>
 <script type="application/json" id="sm-aside-steps">{{ signup_aside_steps_json | safe }}</script>
 <script src="/assets/saas_master/vendor/intl-tel-input/js/intlTelInputWithUtils.min.js"></script>
-<script src="/assets/saas_master/js/signup_wizard.js?v=20260820stepanim"></script>
+<script src="/assets/saas_master/js/signup_wizard.js?v=20261201domain"></script>
 <script src="/assets/saas_master/js/marketing.js?v=20260820mode2"></script>
 {% endblock %}

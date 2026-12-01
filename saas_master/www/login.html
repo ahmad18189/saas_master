@@ -83,7 +83,7 @@
             <div class="sm-subdomain-row">
               <input id="store_subdomain" type="text" maxlength="31" autocomplete="off" spellcheck="false"
                 data-i18n-placeholder="lg_store_ph" placeholder="{{ sm.lg_store_ph }}">
-              <span class="sm-suffix">.flexloopers.com</span>
+              <span class="sm-suffix" data-base-domain="{{ sm_base_domain }}">.{{ sm_base_domain }}</span>
             </div>
           </div>
           <div class="sm-field">
@@ -228,7 +228,7 @@
 
 {% block script %}
 <script>{% include "templates/includes/login/login.js" %}</script>
-<script src="/assets/saas_master/js/login.js?v=20260820login1"></script>
+<script src="/assets/saas_master/js/login.js?v=20261201domain"></script>
 <script src="/assets/saas_master/js/marketing.js?v=20260820mode2"></script>
 {% endblock %}
 

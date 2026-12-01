@@ -1,10 +1,10 @@
-"""TLS helpers for tenant sites under *.flexloopers.com.
+"""TLS helpers for tenant sites under *.<saas_base_domain> (see provisioning/urls.py).
 
 Modes (common_site_config.json → saas_ssl.mode):
   - per_site (default): certbot HTTP-01 per hostname during provision
   - wildcard: use shared *.domain cert from common_site_config.wildcard
 
-Bench wildcard format (preferred once issued):
+Bench wildcard format (preferred once issued), shown for flexloopers.com:
   "wildcard": {
     "domain": "*.flexloopers.com",
     "ssl_certificate": "/etc/letsencrypt/live/flexloopers-wildcard/fullchain.pem",
@@ -23,8 +23,8 @@ import frappe
 from frappe.utils import get_bench_path
 
 from saas_master.provisioning.runner import run_command
+from saas_master.provisioning.urls import get_base_domain
 
-BASE_DOMAIN = "flexloopers.com"
 CERT_ROOT = Path("/etc/letsencrypt/live")
 ISSUE_BIN = "/usr/local/bin/saas-ssl-issue"
 
@@ -248,13 +248,14 @@ def ensure_tenant_ssl(site: str, tenant_name: str | None = None) -> str:
 	return mode_used
 
 
-def try_issue_wildcard(base_domain: str = BASE_DOMAIN) -> bool:
+def try_issue_wildcard(base_domain: str | None = None) -> bool:
 	"""Issue *.base + apex via Hostinger DNS plugin when token is configured.
 
 	Requires common_site_config:
 	  saas_ssl.hostinger_api_token
 	  or env HOSTINGER_API_TOKEN
 	"""
+	base_domain = base_domain or get_base_domain()
 	conf = _common_conf()
 	saas_ssl = conf.get("saas_ssl") or {}
 	token = (

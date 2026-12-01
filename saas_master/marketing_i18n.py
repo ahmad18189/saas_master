@@ -4,7 +4,13 @@ from __future__ import annotations
 
 import frappe
 
-from saas_master.provisioning.urls import PUBLIC_IP
+from saas_master.provisioning.urls import (
+	expand_domain,
+	get_base_domain,
+	get_contact_email,
+	get_master_url,
+	get_public_ip,
+)
 
 LANGS = ("en", "ar", "tr")
 
@@ -232,9 +238,9 @@ T = {
 	},
 	"how_3_t": {"en": "Claim your address", "ar": "احجز عنوانك", "tr": "Adresini al"},
 	"how_3_d": {
-		"en": "yourbrand.flexloopers.com — connect a custom domain later.",
-		"ar": "yourbrand.flexloopers.com — اربط نطاقك لاحقاً.",
-		"tr": "yourbrand.flexloopers.com — özel alan adını sonra bağla.",
+		"en": "yourbrand.{base_domain} — connect a custom domain later.",
+		"ar": "yourbrand.{base_domain} — اربط نطاقك لاحقاً.",
+		"tr": "yourbrand.{base_domain} — özel alan adını sonra bağla.",
 	},
 	"how_4_t": {"en": "Start selling", "ar": "ابدأ البيع", "tr": "Satışa başla"},
 	"how_4_d": {
@@ -563,9 +569,9 @@ T = {
 		"tr": "Satıcılar kendi mağazalarında giriş yapar. Devam için adresini gir.",
 	},
 	"lg_aside_b1": {
-		"en": "Your store lives at brand.flexloopers.com",
-		"ar": "متجرك على brand.flexloopers.com",
-		"tr": "Mağazan brand.flexloopers.com adresinde",
+		"en": "Your store lives at brand.{base_domain}",
+		"ar": "متجرك على brand.{base_domain}",
+		"tr": "Mağazan brand.{base_domain} adresinde",
 	},
 	"lg_aside_b2": {
 		"en": "Owner email & password from signup",
@@ -663,7 +669,7 @@ def resolve_lang() -> str:
 
 def t(key: str, lang: str) -> str:
 	row = T.get(key) or {}
-	return row.get(lang) or row.get("en") or key
+	return expand_domain(row.get(lang) or row.get("en") or key)
 
 
 def apply_marketing_context(context, page: str = "home"):
@@ -686,7 +692,7 @@ def apply_marketing_context(context, page: str = "home"):
 			frappe._dict(
 				{
 					"key": d["key"],
-					"url": f"https://{d['key']}.flexloopers.com/",
+					"url": f"https://{d['key']}.{get_base_domain()}/",
 					"name": d[f"name_{lang}"] if f"name_{lang}" in d else d["name_en"],
 					"niche": d[f"niche_{lang}"] if f"niche_{lang}" in d else d["niche_en"],
 					"color": d["color"],
@@ -696,7 +702,8 @@ def apply_marketing_context(context, page: str = "home"):
 			)
 		)
 	context.sm_demos = demos
-	context.sm_public_ip = PUBLIC_IP
+	context.sm_public_ip = get_public_ip()
+	context.sm_base_domain = get_base_domain()
 	context.sm_page = page
 	context.sm_pillar_images = PILLAR_IMAGES
 	context.sm_audience_images = AUDIENCE_IMAGES
@@ -737,9 +744,9 @@ def apply_marketing_context(context, page: str = "home"):
 			sm.nav_templates_href = sm.get("nav_templates_href") or "#templates"
 			sm.nav_login_href = sm.get("nav_login_href") or ("/login?lang=" + lang)
 			sm.cta_create_href = sm.get("cta_create_href") or ("/signup?lang=" + lang)
-			sm.contact_email = sm.get("contact_email") or "dev@flexloopers.com"
-			sm.contact_url = sm.get("contact_url") or "https://flexloopers.com"
-			sm.contact_url_label = sm.get("contact_url_label") or "flexloopers.com"
+			sm.contact_email = sm.get("contact_email") or get_contact_email()
+			sm.contact_url = sm.get("contact_url") or get_master_url()
+			sm.contact_url_label = sm.get("contact_url_label") or get_base_domain()
 			sm.footer_legal = sm.get("footer_legal") or sm.get("footer_copy") or ""
 			sm.copyright_year = sm.get("copyright_year") or "2026"
 	return context

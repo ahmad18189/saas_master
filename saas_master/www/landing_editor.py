@@ -1,5 +1,7 @@
 import frappe
 
+from saas_master.provisioning.urls import get_base_domain
+
 
 def get_context(context):
 	if frappe.session.user == "Guest":
@@ -18,6 +20,7 @@ def get_context(context):
 	context.full_width = 1
 	context.body_class = "ml-editor-body"
 	context.title = "Landing page editor"
+	context.sm_base_domain = get_base_domain()
 	context.head_html = (
 		'<script id="sm-mode-boot">(function(){try{var m=document.cookie.match(/(?:^|; )sm_mode=([^;]*)/);'
 		'var v=m?decodeURIComponent(m[1]):"";if(v!=="dark"&&v!=="light"){'

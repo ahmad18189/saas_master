@@ -1,4 +1,4 @@
-"""Marketing landing page editor — seller-style blocks for flexloopers.com home."""
+"""Marketing landing page editor — seller-style blocks for the master site home."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import frappe
 from frappe.utils import now_datetime
 
 from saas_master.marketing_i18n import AUDIENCE_IMAGES, DEMO_TEMPLATES, PILLAR_IMAGES, T
+from saas_master.provisioning.urls import expand_domain, get_base_domain, get_contact_email, get_master_url
 
 
 def _require_admin():
@@ -64,9 +65,9 @@ def default_chrome() -> dict:
 		"footer_legal_i18n": _i18n("footer_copy"),
 		"copyright_year": now_datetime().strftime("%Y"),
 		"footer_contact_i18n": _i18n("footer_contact"),
-		"contact_email": "dev@flexloopers.com",
-		"contact_url": "https://flexloopers.com",
-		"contact_url_label": "flexloopers.com",
+		"contact_email": get_contact_email(),
+		"contact_url": get_master_url(),
+		"contact_url_label": get_base_domain(),
 		"badge_available_i18n": _i18n("badge_available"),
 		"badge_coming_i18n": _i18n("badge_coming"),
 	}
@@ -151,9 +152,9 @@ def overlay_chrome_on_context(context):
 		chrome.get("footer_legal_i18n"), lang, sm.get("footer_copy") or ""
 	)
 	sm.copyright_year = chrome.get("copyright_year") or now_datetime().strftime("%Y")
-	sm.contact_email = chrome.get("contact_email") or "dev@flexloopers.com"
-	sm.contact_url = chrome.get("contact_url") or "https://flexloopers.com"
-	sm.contact_url_label = chrome.get("contact_url_label") or "flexloopers.com"
+	sm.contact_email = chrome.get("contact_email") or get_contact_email()
+	sm.contact_url = chrome.get("contact_url") or get_master_url()
+	sm.contact_url_label = chrome.get("contact_url_label") or get_base_domain()
 	sm.home_href = href_with_lang("/", lang)
 	sm.nav_solutions_href = href_with_lang(chrome.get("nav_solutions_url") or "/solutions", lang)
 	sm.nav_pricing_href = href_with_lang(chrome.get("nav_pricing_url") or "/pricing", lang)
@@ -166,7 +167,7 @@ def overlay_chrome_on_context(context):
 
 def _i18n(key: str) -> dict:
 	row = T.get(key) or {}
-	return {k: row[k] for k in ("en", "ar", "tr") if row.get(k)}
+	return {k: expand_domain(row[k]) for k in ("en", "ar", "tr") if row.get(k)}
 
 
 def _uid(prefix: str) -> str:
@@ -288,7 +289,7 @@ def default_home_blocks() -> list:
 				"color": d.get("color") or "#111",
 				"accent": d.get("accent") or "#111",
 				"image": d.get("image") or "",
-				"url": f"https://{d['key']}.flexloopers.com/",
+				"url": f"https://{d['key']}.{get_base_domain()}/",
 			}
 		)
 
@@ -486,7 +487,7 @@ def _search_openverse(query: str) -> list:
 	params = urllib.parse.urlencode({"q": query, "page_size": 8, "mature": "false"})
 	req = urllib.request.Request(
 		"https://api.openverse.org/v1/images/?" + params,
-		headers={"User-Agent": "DukanLandingEditor/1.0 (flexloopers.com)", "Accept": "application/json"},
+		headers={"User-Agent": f"DukanLandingEditor/1.0 ({get_base_domain()})", "Accept": "application/json"},
 	)
 	try:
 		with urllib.request.urlopen(req, timeout=8) as resp:
